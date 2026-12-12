@@ -25,7 +25,7 @@ async function openPage(page) {
   $('content').innerHTML = '<p class="text-slate-500">Memuat data…</p>';
   try {
     const data = page === 'dashboard' ? await api('dashboard')
-      : custom ? await api('anggaran') : await api('list', { entity: page });
+      : custom ? await api(custom.action || 'anggaran') : await api('list', { entity: page });
     if (current !== page) return; // pengguna sudah pindah halaman
     if (page === 'dashboard') return renderDashboard(data);
     if (custom) return custom.load(data);
