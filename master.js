@@ -1,12 +1,14 @@
 let current = 'dashboard';
 let rows = [];
 let editing = null;
+const PAGES = {}; // halaman khusus, diisi oleh anggaran.js
 
 const isAdmin = () => Session.get().user.role === 'super_admin';
 const rupiah = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 
 function buildMenu(role) {
   const items = [['dashboard', 'Ringkasan']].concat(
+    Object.entries(PAGES).filter(([, p]) => p.roles.includes(role)).map(([id, p]) => [id, p.label]),
     Object.entries(ENTITIES).filter(([, c]) => c.roles.includes(role)).map(([id, c]) => [id, c.label]));
   $('menu').innerHTML = items.map(([id, label]) =>
     `<button data-page="${id}" class="whitespace-nowrap rounded-md px-3 py-2 text-left">${label}</button>`).join('');
@@ -15,15 +17,18 @@ function buildMenu(role) {
 async function openPage(page) {
   current = page;
   document.querySelectorAll('[data-page]').forEach(b => b.classList.toggle('active', b.dataset.page === page));
-  $('pageTitle').textContent = page === 'dashboard' ? 'Ringkasan' : 'Data ' + ENTITIES[page].label;
+  const custom = PAGES[page];
+  $('pageTitle').textContent = page === 'dashboard' ? 'Ringkasan' : custom ? custom.title : 'Data ' + ENTITIES[page].label;
   $('toolbar').classList.toggle('hidden', page === 'dashboard');
-  $('addButton').classList.toggle('hidden', !isAdmin());
+  $('addButton').classList.toggle('hidden', custom ? !custom.canAdd() : !isAdmin());
   $('search').value = '';
   $('content').innerHTML = '<p class="text-slate-500">Memuat data…</p>';
   try {
-    const data = page === 'dashboard' ? await api('dashboard') : await api('list', { entity: page });
+    const data = page === 'dashboard' ? await api('dashboard')
+      : custom ? await api('anggaran') : await api('list', { entity: page });
     if (current !== page) return; // pengguna sudah pindah halaman
     if (page === 'dashboard') return renderDashboard(data);
+    if (custom) return custom.load(data);
     rows = data;
     renderTable();
   } catch (err) {
@@ -81,11 +86,12 @@ function openForm(record) {
 }
 
 $('menu').addEventListener('click', e => { if (e.target.dataset.page) openPage(e.target.dataset.page); });
-$('search').addEventListener('input', renderTable);
-$('addButton').addEventListener('click', () => openForm(null));
+$('search').addEventListener('input', () => PAGES[current] ? PAGES[current].render() : renderTable());
+$('addButton').addEventListener('click', () => PAGES[current] ? PAGES[current].add() : openForm(null));
 $('cancelButton').addEventListener('click', () => $('formDialog').close());
 
 $('content').addEventListener('click', async e => {
+  if (PAGES[current]) return PAGES[current].click(e.target.dataset);
   const { edit, delete: id } = e.target.dataset;
   const key = current !== 'dashboard' && ENTITIES[current].key;
   if (edit) openForm(rows.find(r => r[key] === edit));
@@ -101,11 +107,15 @@ $('content').addEventListener('click', async e => {
 $('entityForm').addEventListener('submit', async e => {
   e.preventDefault();
   const data = Object.fromEntries(new FormData(e.target));
-  const key = ENTITIES[current].key;
-  if (editing) data[key] = editing[key];
   $('saveButton').disabled = true;
   try {
-    await api('save', { entity: current, data, isNew: !editing });
+    if (PAGES[current]) {
+      await PAGES[current].submit(data);
+    } else {
+      const key = ENTITIES[current].key;
+      if (editing) data[key] = editing[key];
+      await api('save', { entity: current, data, isNew: !editing });
+    }
     $('formDialog').close();
     toast('Data disimpan');
     openPage(current);
