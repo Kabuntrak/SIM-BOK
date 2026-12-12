@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIM-BOK Pabuaran</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f1f5f4; }
+    #menu button.active { background: #f59e0b; color: #042f2e; font-weight: 600; }
+    #toast.hidden { display: none; }
+  </style>
+</head>
+<body class="text-slate-800">
+  <main id="loginView" class="hidden min-h-screen grid md:grid-cols-2">
+    <div class="bg-teal-900 text-white p-8 md:p-16 flex flex-col justify-end">
+      <h1 class="text-4xl md:text-6xl font-extrabold">SIM-BOK Pabuaran</h1>
+      <p class="mt-4 max-w-md text-teal-100">Perencanaan, pelaksanaan, dan SPJ Bantuan Operasional Kesehatan. UPT Puskesmas Pabuaran, Dinas Kesehatan Kabupaten Serang.</p>
+    </div>
+    <form id="loginForm" class="m-auto w-full max-w-sm p-8 space-y-4">
+      <h2 class="text-2xl font-extrabold">Masuk ke akun</h2>
+      <label class="block">Username<input id="username" required autocomplete="username" class="mt-1 w-full rounded-md border p-3"></label>
+      <label class="block">Password<input id="password" type="password" required autocomplete="current-password" class="mt-1 w-full rounded-md border p-3"></label>
+      <button id="loginButton" class="w-full rounded-md bg-teal-800 p-3 font-semibold text-white">Masuk</button>
+    </form>
+  </main>
+
+  <div id="appView" class="hidden">
+  <div class="min-h-screen md:flex">
+    <aside class="bg-teal-900 text-white p-4 md:w-56 md:shrink-0">
+      <p class="text-xl font-extrabold mb-3">SIM-BOK</p>
+      <nav id="menu" class="flex md:flex-col gap-1 overflow-x-auto"></nav>
+    </aside>
+    <main class="flex-1 min-w-0 p-4 md:p-8">
+      <header class="flex flex-wrap items-center justify-between gap-2 mb-5">
+        <h2 id="pageTitle" class="text-2xl font-extrabold"></h2>
+        <div class="text-sm"><span id="userInfo"></span> <button id="logoutButton" class="ml-3 underline">Keluar</button></div>
+      </header>
+      <div id="toolbar" class="flex gap-2 mb-4">
+        <input id="search" type="search" placeholder="Cari data" aria-label="Cari data" class="min-w-0 flex-1 rounded-md border p-2">
+        <button id="addButton" class="rounded-md bg-teal-800 px-4 font-semibold text-white">Tambah</button>
+      </div>
+      <div id="content"></div>
+    </main>
+  </div>
+  </div>
+
+  <dialog id="formDialog" class="w-[95%] max-w-2xl rounded-xl p-0">
+    <form id="entityForm" class="p-5">
+      <h3 id="formTitle" class="text-xl font-extrabold mb-4"></h3>
+      <div id="formFields" class="grid gap-3 sm:grid-cols-2"></div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button type="button" id="cancelButton" class="rounded-md border px-4 py-2">Batal</button>
+        <button id="saveButton" class="rounded-md bg-teal-800 px-4 py-2 font-semibold text-white">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toast" class="hidden" role="status"></div>
+
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script src="master.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>
